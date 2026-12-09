@@ -1,0 +1,13 @@
+<!DOCTYPE html><meta charset="utf-8"><title>relay</title><body>relay
+<script>
+const target = window.opener || window.parent;
+window.addEventListener('message', async (e) => {
+  if (e.origin !== 'https://appstoreconnect.apple.com') return;
+  const { path } = e.data || {};
+  if (!path || !/^[\w.\-\/]+\.(png|mp4)$/.test(path)) return;
+  const r = await fetch('./' + path, { cache: 'no-store' });
+  const buf = await r.arrayBuffer();
+  e.source.postMessage({ path, status: r.status, buf }, 'https://appstoreconnect.apple.com', [buf]);
+});
+target && target.postMessage({ ready: true }, 'https://appstoreconnect.apple.com');
+</script>
